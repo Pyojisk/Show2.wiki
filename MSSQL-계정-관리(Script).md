@@ -19,3 +19,9 @@ CREATE USER [MyNewAdminUser] FOR LOGIN [MyNewAdminUser]
 ```sql
  select * from sys.database_principals where name like 'MyNew%'
 ```
+### Clinet Command Tool
+```
+ 확인프로그램명 : sqlcmd
+ windows 경로 : C:\Program Files\Microsoft SQL Server\110\Tools\Binn
+ 로그인 확인 명령어 :  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P abcd
+```
