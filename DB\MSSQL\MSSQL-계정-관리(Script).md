@@ -25,3 +25,12 @@ CREATE USER [MyNewAdminUser] FOR LOGIN [MyNewAdminUser]
  windows 경로 : C:\Program Files\Microsoft SQL Server\110\Tools\Binn
  로그인 확인 명령어 :  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P abcd
 ```
+### Clinet Command Tool 비밀번호 변경(windows환경)
+```
+ 비밀번호 변경 명령어 :  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P abcd -Z abcd_Change
+ --cmd.exe
+ C:\Program Files\Microsoft SQL Server\110\Tools\Binn>sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P abcd -Z abcd_Change
+ 1>_
+```
+
+
