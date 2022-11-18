@@ -17,38 +17,42 @@ Go
 ### 사용자 계정 생성
 ```sql
 CREATE USER [MyNewAdminUser] FOR LOGIN [MyNewAdminUser]
- * 로그인 계정이 먼저 존재(만들어진후)한 다음 생성함.
+ * 로그인 계정이 먼저 존재(만들어진 후)한 다음 생성함.
 ```
 ### 사용자 계정 조회
 ```sql
  select * from sys.database_principals where name like 'MyNew%'
 ```
-### Clinet Command Tool(windows환경)
+### Client Command Tool(windows환경)
 ```
- 확인프로그램명 : sqlcmd
+ 프로그램명 : sqlcmd.exe
  windows 경로 : C:\Program Files\Microsoft SQL Server\110\Tools\Binn
- 로그인 확인 명령어 :  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P abcd
+ 로그인 확인 명령어 :  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P password1!
 ```
-### Clinet Command Tool 비밀번호 변경(windows환경)
+### Client Command Tool 비밀번호 변경(windows환경)
 ```
  비밀번호 변경 명령어 :  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P password1! -Z password1!_Change
  --cmd.exe
  C:\Program Files\Microsoft SQL Server\110\Tools\Binn>sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P password1! -Z password1!_Change
  1>_
 ```
-### Clinet Command Tool(MacOS환경)
+### Client Command Tool(MacOS환경)
 ```
- 확인프로그램명 : sqlcmd
+ 프로그램명 : sqlcmd(실행파일)
  경로 : /opt/homebrew/Cellar/mssql-tools/17.10.1.1/bin
  Repository :  brew tap microsoft/mssql-release 
-  * 다른 tap(Repository) 등록시 install 실행하면 오류 발생할 수 있음.(2022/11/18 기준)
+  * 다른 tap(Repository) 등록시 install 실행하면 프로그램 설치 오류가 발생할 수 있음.(2022/11/18 기준)
+ Steps to Reproduce:
  1. ~/ brew tap microsoft/mssql-release
  2. ~/ brew update
  3. ~/ brew install microsoft/mssql-release/mssql-tools
 ```
 ### Clinet Command Tool 비밀번호 변경(MacOS환경)
 ```
- 비밀번호 변경 명령어 :  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P password1! -Z password1!_Change
+ 비밀번호 변경 명령어 :  
+  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P password1! -Z password1!_Change
+  또는 (버전마다 적용여부 -C 스위치 확인 필요)
+  sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P password1! -Z password1!_Change -C  
  --bash
  /opt/homebrew/Cellar/mssql-tools/17.10.1.1/bin sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P password1! -Z password1!_Change
  1>_
