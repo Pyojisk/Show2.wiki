@@ -61,6 +61,8 @@ CREATE USER [MyNewAdminUser] FOR LOGIN [MyNewAdminUser]
 ### 데이터베이스 역할 멤버 자격
 ```sql
 -- ex1) 
+USE TICKET2000 -- 사용할 Database 지정
+go
 ALTER ROLE [db_owner] ADD MEMBER [MyNewAdminUser]
 -- ex2) 
 ALTER ROLE [db_datareader] ADD MEMBER [MyNewAdminUser]
