@@ -58,3 +58,13 @@ CREATE USER [MyNewAdminUser] FOR LOGIN [MyNewAdminUser]
  1>_
 ```
 
+### 데이터베이스 역할 멤버 자격
+```sql
+-- ex1) 
+ALTER ROLE [db_owner] ADD MEMBER [MyNewAdminUser]
+-- ex2) 
+ALTER ROLE [db_datareader] ADD MEMBER [MyNewAdminUser]
+
+ * 개발자 멤버 역할 기준 : 개발자 계정 - [db_datareader | db_datawriter | db_owner | public] 
+   참고 : db_owner ⊃ db_datareader, db_datawriter
+```
