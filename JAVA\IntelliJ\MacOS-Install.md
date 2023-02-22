@@ -29,3 +29,20 @@
 ### IntelliJ(JetBrains ToolBox) 설치 순서(2023-02-07기준)
 ```
 ```
+
+### 오류Q&A
+```
+Q) jasypt, dbcp2 모듈 gradle인식 불가
+A1) build.gradle 파일에서 implementation 주석(파일변경) 후 다시 복원후 위치에서 gradle Refresh 진행
+      상단 메뉴바 View > Tool Windows > Gradle 프로젝트명을 마우스 우클릭하여, Refresh Gradle Dependenies
+```
+
+```
+Q) intellij java:cannot find symbol  ...
+A1) lombok plug-in 설치가 안된경우 lombok 설치
+	상단 메뉴바 IntelliJ > Preferences... > Plugins > lombok(검색) > install
+A2) build.gradle 파일에서 lombok 관련된 compileOnly, annotationProcessor 위치에서 gradle Refresh 진행
+      상단 메뉴바 View > Tool Windows > Gradle 프로젝트명을 마우스 우클릭하여, Refresh Gradle Dependenies
+A3) gradle Refresh 진행
+      상단 메뉴바 View > Tool Windows > Gradle 프로젝트명을 마우스 우클릭하여, Refresh Gradle Dependenies
+```
