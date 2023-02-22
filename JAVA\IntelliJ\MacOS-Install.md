@@ -46,3 +46,10 @@ A2) build.gradle 파일에서 lombok 관련된 compileOnly, annotationProcessor 
 A3) gradle Refresh 진행
       상단 메뉴바 View > Tool Windows > Gradle 프로젝트명을 마우스 우클릭하여, Refresh Gradle Dependenies
 ```
+
+```
+Q) intellij Profile 설정 불가
+A1)상단 메뉴바 View > Tool Windows > Gradle > Task > application > bootRun 선택
+      Run/Debug Configurations 구성이 변경된 후 VM options(windows는 가능함)는 정상 동작하지 않으므로 
+      Arguments 항목에 -Pprofile=dev 설정한다.
+```
