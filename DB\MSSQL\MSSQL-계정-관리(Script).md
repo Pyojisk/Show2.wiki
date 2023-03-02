@@ -9,6 +9,9 @@ Go
 
  * MUST_CHANGE 로그인 비밀번호 강제 변경 알람.
    sqlcmd error 메세지 - 원인 : 계정의 암호를 변경해야 합니다.
+ * MUST_CHANGE를 해제할 경우 "MUST_CHANGE가 설정되어 있으므로 CHECK_POLICY 및 CHECK_EXPIRATION 옵션을 해제할 수 없습니다." 오류가 발생됩니다. 
+   CHECK_POLICY와 CHECK_EXPIRATION 를 주석으로 1회 실행되면 이후 정보를 수정할 수 있습니다.  
+
 ```
 ### 로그인 계정 조회
 ```sql
