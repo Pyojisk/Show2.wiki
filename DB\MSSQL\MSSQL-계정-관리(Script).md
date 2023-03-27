@@ -73,3 +73,17 @@ ALTER ROLE [db_datareader] ADD MEMBER [MyNewAdminUser]
  * 개발자 멤버 역할 기준 : 개발자 계정 - [db_datareader | db_datawriter | db_owner | public] 
    참고 : db_owner ⊃ db_datareader, db_datawriter
 ```
+
+### 계정(사용자) 잠김 조회 및 잠금해제
+```sql
+USE TICKET2000 -- 사용할 Database 지정
+go
+select LOGINPROPERTY ( name , 'IsLocked' ) ,*
+from sys.server_principals
+where type = 'S'
+
+go
+ALTER LOGIN [계정명] WITH PASSWORD = ‘계정 비밀번호’ UNLOCK
+
+ * 관리자 권한으로 실행해야 함.
+```
