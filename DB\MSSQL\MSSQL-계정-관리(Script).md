@@ -87,3 +87,37 @@ ALTER LOGIN [계정명] WITH PASSWORD = ‘계정 비밀번호’ UNLOCK
 
  * 관리자 권한으로 실행해야 함.
 ```
+
+### 서버계정 접속거부 및 사용중지
+```sql
+비활성
+use [master]
+go
+DENY CONNECT SQL TO [MyNewAdminUser]
+go
+ALTER LOGIN [MyNewAdminUser] DISABLE
+
+활성
+use [master]
+go
+GRANT CONNECT SQL TO [MyNewAdminUser]
+go
+ALTER LOGIN [MyNewAdminUser] ENABLE
+
+ * 사용중지 후 1개월 이후 삭제 해야함.
+DROP LOGIN [MyNewAdminUser]
+DROP USER [MyNewAdminUser]	--	DB CATALOG별로 삭제 해야함.
+```
+
+### SQLAgent 권한 설정
+```sql
+use [msdb]
+go
+CREATE USER [MyNewAdminUser] FOR LOGIN [MyNewAdminUser]
+go
+EXEC sp_addrolemember [SQLAgentUserRole], [MyNewAdminUser]
+EXEC sp_addrolemember [SQLAgentReaderRole], [MyNewAdminUser]
+EXEC sp_addrolemember [SQLAgentOperatorRole], [MyNewAdminUser]
+
+ * 로컬 계정만 생성 및 수정 가능함. global 예약작업은 수정 불가함
+```
