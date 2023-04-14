@@ -98,6 +98,7 @@ SELECT
 	,	ss_prin.[principal_id]	--	DB Catalog마다 다름	[default_database_name]로 설정된 값을 사용한다.
 	,	ss_prin.[default_database_name]
 	,	ss_prin.[is_disabled]	--	로그인(0/1 - 사용/사용안함)
+	,	ss_per.[type]	--	기타 권한 퇴사자 목적은 COSQ 권한만 거부(D) 확인할 것
 	,	ss_per.[state]	--	데이터베이스 엔진 연결 권한(G/D - 허용/거부)
 	,	ss_per.[state_desc]	--	데이터베이스 엔진 연결 권한(G/D - 허용/거부)
 FROM sys.server_permissions ss_per 
