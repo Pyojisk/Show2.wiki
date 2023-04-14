@@ -90,6 +90,20 @@ ALTER LOGIN [계정명] WITH PASSWORD = ‘계정 비밀번호’ UNLOCK
 
 ### 서버계정 접속거부 및 사용중지
 ```sql
+서버계정 조회
+USE [master]
+GO
+SELECT 
+		ss_prin.[name]
+	,	ss_prin.[principal_id]	--	DB Catalog마다 다름	[default_database_name]로 설정된 값을 사용한다.
+	,	ss_prin.[default_database_name]
+	,	ss_prin.[is_disabled]	--	로그인(0/1 - 사용/사용안함)
+	,	ss_per.[state]	--	데이터베이스 엔진 연결 권한(G/D - 허용/거부)
+	,	ss_per.[state_desc]	--	데이터베이스 엔진 연결 권한(G/D - 허용/거부)
+FROM sys.server_permissions ss_per 
+	INNER JOIN  sys.server_principals ss_prin	ON ss_per.grantee_principal_id = ss_prin.principal_id
+WHERE ss_prin.[name] in('MyNewAdminUser', 'MyNewAdminUser2')
+
 비활성
 use [master]
 go
