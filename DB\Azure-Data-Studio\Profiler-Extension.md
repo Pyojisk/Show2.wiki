@@ -1,6 +1,7 @@
 ### 환경
 ```
 ADS(Azure Data Studio SQL Server)
+-- Windows 10
 Version: 1.44.1 (system setup)
 Commit: 8f53a316fa00a98264f1ab119641cd540b5af25c
 Date: 2023-06-01T02:12:48.765Z
@@ -10,6 +11,20 @@ Chromium: 102.0.5005.167
 Node.js: 16.14.2
 V8: 10.2.154.15-electron.0
 OS: Windows_NT x64 10.0.19045 (windows 10 Enterprise)
+
+ADS(Azure Data Studio SQL Server Profiler Extension)
+Version: v0.12.2
+
+-- MacOS
+Version: 1.43.0
+Commit: b790d700898b1095d83e62f0de14678a58222520
+Date: 2023-04-10T23:12:47.777Z
+VS Code: 1.67.0
+Electron: 19.1.8
+Chromium: 102.0.5005.167
+Node.js: 16.14.2
+V8: 10.2.154.15-electron.0
+OS: Darwin x64 22.3.0
 
 ADS(Azure Data Studio SQL Server Profiler Extension)
 Version: v0.12.2
@@ -47,7 +62,6 @@ SSMS 정상
  5.2 참조 문헌
   https://techcommunity.microsoft.com/t5/azure-database-support-blog/lesson-learned-295-the-specified-buffer-size-is-less-than-the/ba-p/3721340
   https://learn.microsoft.com/ko-kr/sql/t-sql/statements/create-event-session-transact-sql?view=sql-server-ver16
-
 ```
 
 ![Profiler4](https://github.com/Pyojisk/Show2/assets/118336684/407e024c-e8a8-40c1-b854-ed91414e7412)
@@ -81,7 +95,8 @@ CREATE EVENT SESSION [ADS_Standard_OnPrem] ON SERVER -- SSMS → SERVER, Azure D
 
  * ON SERVER -- SSMS → SERVER, Azure Data Space Cloud → DATABASE
  * MAX_MEMORY=256 MB (최소값은 256 MB)
-/*
+
+/* 세션 삭제
 DROP EVENT SESSION [ADS_Standard_OnPrem]  ON SERVER  
 */
 ```
