@@ -59,6 +59,7 @@ CREATE USER [MyNewAdminUser] FOR LOGIN [MyNewAdminUser]
  --bash
  /opt/homebrew/Cellar/mssql-tools/17.10.1.1/bin sqlcmd -S 172.25.5.211 -U MyNewAdminUser -P password1! -Z password1!_Change
  1>_
+
 ```
 
 ### 데이터베이스 역할 멤버 자격
@@ -72,6 +73,60 @@ ALTER ROLE [db_datareader] ADD MEMBER [MyNewAdminUser]
 
  * 개발자 멤버 역할 기준 : 개발자 계정 - [db_datareader | db_datawriter | db_owner | public] 
    참고 : db_owner ⊃ db_datareader, db_datawriter
+```
+
+### 데이터베이스 사용자정의역할 생성
+```sql
+USE [Ticket2000]
+GO
+
+----- 데이터베이스 수준 역할 조회
+SELECT pr.type_desc,
+    pr.name,
+    ISNULL(pe.state_desc, 'No permission statements') AS state_desc,
+    ISNULL(pe.permission_name, 'No permission statements') AS permission_name
+FROM sys.database_principals AS pr
+LEFT JOIN sys.database_permissions AS pe
+    ON pr.principal_id = pe.grantee_principal_id
+WHERE pr.is_fixed_role = 0
+AND pr.name = 'role_devDDL'
+ORDER BY pr.name,
+    type_desc;
+
+-- 데이터베이스 역할 생성
+CREATE ROLE [role_devDDL];
+
+-- 데이터베이스 역할 멤버 추가
+ALTER ROLE [role_devDDL] ADD MEMBER [MyNewAdminUser2]
+
+-- 권한 부여
+GRANT CREATE PROCEDURE TO [role_devDDL];
+GRANT ALTER ON SCHEMA::[dbo] TO [role_devDDL];
+GRANT INSERT ON SCHEMA::[dbo] TO [role_devDDL]
+
+-- 권한 부여(예제)
+GRANT CREATE PROCEDURE TO [newrole];
+GRANT ALTER ON SCHEMA::[dbo] TO [newrole];
+--REVOKE ALTER ON SCHEMA::[dbo] TO [newrole];
+GRANT INSERT ON SCHEMA::[dbo] TO [newrole]
+--REVOKE INSERT ON SCHEMA::[dbo] TO [newrole]
+
+-- 프로시저생성및변경확인
+CREATE OR ALTER Proc [dbo].[proc_test]
+as
+select top 1 OK = 'kkk' 
+
+-- 테이블생성및삭제확인
+IF EXISTS (
+SELECT * FROM INFORMATION_SCHEMA.tables WITH(NOLOCK) WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'TMP_table' )
+	DROP TABLE TMP_table
+GO
+
+CREATE TABLE TMP_table
+(
+	SEQ INT
+)
+
 ```
 
 ### 계정(사용자) 잠김 조회 및 잠금해제
