@@ -103,6 +103,8 @@ ALTER ROLE [role_devDDL] ADD MEMBER [MyNewAdminUser2]
 GRANT CREATE PROCEDURE TO [role_devDDL];
 GRANT ALTER ON SCHEMA::[dbo] TO [role_devDDL];
 GRANT INSERT ON SCHEMA::[dbo] TO [role_devDDL]
+-- 테이블 변경 및 DROP 제외
+DENY ALTER ANY SCHEMA TO [role_devDDL]
 
 -- 권한 부여(예제)
 GRANT CREATE PROCEDURE TO [newrole];
@@ -126,6 +128,9 @@ CREATE TABLE TMP_table
 (
 	SEQ INT
 )
+
+ALTER TABLE TMP_table ADD   GoodsName varchar(256) NOT NULL
+ALTER TABLE TMP_table DROP   COLUMN GoodsName 
 
 ```
 
