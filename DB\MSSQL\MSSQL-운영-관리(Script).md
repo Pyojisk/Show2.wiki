@@ -1007,6 +1007,62 @@ FROM (
 End
 ```
 
+### 스케쥴 비동기화실행
+```sql
+/*  
+sp_async_execute - asynchronous execution of T-SQL command or stored prodecure  
+2012 Antonin Foller, Motobit Software, www.motobit.com  
+
+샘플
+execute sp_async_execute 'execute ticket2000..Proc_Test' ,'Proc_Test' 
+execute sp_async_execute 'execute ticket2000..Proc_Test_2 ''01'''  
+*/  
+use [master]
+GO
+
+ALTER PROCEDURE sp_async_execute(@sql varchar(4000), @jobname varchar(200) = null,   
+@database varchar(200)= null, @owner varchar(200) = null ) AS BEGIN  
+    SET NOCOUNT ON;  
+  
+    declare @id uniqueidentifier  
+    --Create unique job name if the name is not specified  
+    if @jobname is null 
+	begin 
+		set @jobname= 'async'  
+		set @jobname = @jobname + '_' + convert(varchar(64),NEWID())  
+	end
+	else
+	begin 
+		set @jobname = 'async' + '_' +  + @jobname
+	end
+  
+	-- Preventing Duplicate Executions
+	if exists (select top 1 [name] from msdb.dbo.sysjobs where [name] = @jobname) return
+
+    if @owner is null set @owner = 'sa'  
+  
+    --Create a new job, get job ID  
+    execute msdb..sp_add_job @jobname, @owner_login_name=@owner, @job_id=@id OUTPUT  
+  
+    --Specify a job server for the job  
+    execute msdb..sp_add_jobserver @job_id=@id  
+  
+    --Specify a first step of the job - the SQL command  
+    --(@on_success_action = 3 ... Go to next step)  
+    execute msdb..sp_add_jobstep @job_id=@id, @step_name='Step1', @command = @sql,   
+        @database_name = @database, @on_success_action = 3   
+  
+    --Specify next step of the job - delete the job  
+    declare @deletecommand varchar(200)  
+    set @deletecommand = 'execute msdb..sp_delete_job @job_name='''+@jobname+''''  
+    execute msdb..sp_add_jobstep @job_id=@id, @step_name='Step2', @command = @deletecommand  
+  
+    --Start the job  
+    execute msdb..sp_start_job @job_id=@id  
+  
+END  
+```
+
 ### 오래실행되는 쿼리 조회
 ```sql
 /*
@@ -1047,4 +1103,78 @@ SELECT TOP 100
  WHERE Object_Name(st.objectid) IS NOT NULL
    AND st.dbid = DB_ID()
  ORDER BY db_name(st.dbid), total_worker_time / execution_count DESC
+```
+
+### 백업객체 이름 생성
+```sql
+
+/*
+	-- 샘플보기
+	EXEC Proc_DMLDDL_GetNamed
+
+	--결과물 :  tmp_SV0777_tbl_CodeD_N03702_20230609
+	exec Proc_DMLDDL_GetNamed '', 'SVO-777	N03702', 'tbl_CodeD/tbl_Booking_Seatasign', ''
+	-- DML 공연 ticket200이 아닌 경우
+	exec Proc_DMLDDL_GetNamed 'MV', 'SVO-777	N03702', 'tbl_CodeD/tbl_Booking_Seatasign', ''
+	-- DML 기본값 공연 ticket200, 당일 추가 버전
+	exec Proc_DMLDDL_GetNamed '', 'SVO-777	N03702', 'tbl_CodeD/tbl_Booking_Seatasign', '2'
+
+	--결과물 :  [proc_test_V2_bak20230612]
+	-- DDL 기본값 공연 ticket200 
+	exec Proc_DMLDDL_GetNamed '', '', 'proc_test/proc_test_2', ''
+	-- DDL ticket200, 당일 추가 버전
+	exec Proc_DMLDDL_GetNamed '', '', 'proc_test/proc_test_2', '2'
+*/
+ALTER PROCEDURE	Proc_DMLDDL_GetNamed
+		@sDB	varchar(max) = ''
+	,	@sWorkspace	varchar(max) = ''
+	,	@sTables	varchar(max) = ''
+	,	@sVersion	int = NULL
+AS
+
+DECLARE
+@tmpTable table (seq int identity,  code varchar(200))
+
+Declare
+		@iVal	varchar(max)
+	,	@iJiraNo	varchar(max)
+	,	@iStaffNo	varchar(max)
+	,	@iVersion	varchar(max)
+	,	@iDMLExec	varchar(max)
+	,	@iDDLExec	varchar(max)
+	,	@iToday		VARCHAR(8)
+
+	SET @iDMLExec = 'exec Proc_DMLDDL_GetNamed '''', ''SVO-777	N03702'', ''tbl_CodeD/tbl_Booking_Seatasign'', ''''' 
+	SET @iDDLExec = 'exec Proc_DMLDDL_GetNamed '''', '''', ''proc_test/proc_test_2'', '''''
+	IF ( @sDB IS NULL OR @sDB = '') AND ( @sWorkspace IS NULL OR @sWorkspace = '') AND ( @sTables IS NULL OR @sTables = '') AND ( @sVersion IS NULL OR @sVersion = '')
+	BEGIN
+		SELECT 
+			@iDMLExec AS DMLExec
+		,	@iDDLExec AS DDLExec
+		RETURN
+	END
+
+	set @iToday = CONVERT(VARCHAR(8), GETDATE(), 112)
+	Set @iVersion = CASE WHEN @sVersion IS NOT NULL AND @sVersion != '' THEN '_V' + Right('0' + Convert(varchar, @sVersion), 1) ELSE '' END
+	Set @sTables = CASE WHEN @sDB IS NOT NULL AND @sDB != '' THEN @sDB + '_' ELSE '' END
+	Set @sWorkspace = REPLACE(REPLACE(@sTables, '[', ''), ']','')
+
+	DECLARE @sql2 nvarchar(max)
+	set @sql2 = ''
+
+	select @iJiraNo = REPLACE(code, '-', '')  from  [dbo].[GetTokeningTable_flux](@sWorkspace, char(9)) where seq = 1
+	select @iStaffNo = REPLACE(code, '-', '')  from  [dbo].[GetTokeningTable_flux](@sWorkspace, char(9)) where seq = 2
+	--select * from  [dbo].[GetTokeningTable_flux]('tbl_CodeD	tbl_Booking_Seatasign	', char(9))
+
+	--SELECT   @sql2 = LEFT(Col, LEN(Col)-1) 
+	--	FROM (
+	--			SELECT DISTINCT
+	--							 (SELECT 'tmp_' + @iJiraNo + '_' + @sDB + [code] + @iVersion + '_' + @iStaffNo + '_' + @iToday + CHAR(10) 
+	--								FROM [GetTokeningTable_flux](@sTables, '/') FOR XML PATH('')) AS [Col]
+	--			FROM [GetTokeningTable_flux](@sTables, '/') A
+	--	) A
+	
+	SELECT 'tmp_' + @iJiraNo + '_' + @sDB + [code] + @iVersion + '_' + @iStaffNo + '_' + @iToday as DMLName
+	,	'[' + [code] + @iVersion + '_bak' + @iToday + ']' as DDLName
+	FROM [GetTokeningTable_flux](@sTables, '/')
 ```
