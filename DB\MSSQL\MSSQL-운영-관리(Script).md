@@ -429,6 +429,7 @@ a2.name = 'tbl_MoveComplete'
 )
 ORDER BY ReservedSize_MB DESC
 ```
+참조 : https://mozi.tistory.com/449
 
 ### 로그인계정관리
 ```sql
