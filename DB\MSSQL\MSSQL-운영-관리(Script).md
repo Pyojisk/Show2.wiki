@@ -247,6 +247,32 @@ AND	LAST_ALTERED  >= '2023-07-04' + ' 00:00:00.000'
 Order by LAST_ALTERED Desc, SPECIFIC_NAME
 ```
 
+### 마지막프로시저 사용수행시간 확인
+```sql
+ 		SELECT
+ 		       DB_NAME(s.database_ID),
+ 		       o.name,
+ 		       s.last_execution_time,
+ 		       s.type_desc,
+ 		       s.execution_count
+ 		FROM sys.dm_exec_procedure_stats s
+ 		INNER JOIN sys.objects o ON s.object_id = o.object_id
+ 		WHERE 1 =1
+ 		  AND o.name LIKE ('%Proc_ASP_Play_ReserveList%')  --Object Name
+```
+
+### 특정문자 포함 찾기
+```sql
+ 		/**** 특정 문자 포함 찾기 S ****/
+ 		SELECT  ROUTINE_NAME , 'P' as type
+ 		FROM  INFORMATION_SCHEMA.ROUTINES WHERE   ROUTINE_DEFINITION LIKE '%tbl[_]settlereport[_]Master%' And ROUTINE_DEFINITION Like '%update%' And ROUTINE_DEFINITION Like '%CancelOrNot = %'--and ROUTINE_TYPE='PROCEDURE'
+ 		union
+ 		SELECT A.NAME , a.type
+ 		FROM dbo.sysobjects AS A JOIN dbo.syscomments AS B ON A.ID = B.ID
+ 		WHERE A.TYPE in ('P','TR','V') AND B.TEXT LIKE '%tbl[_]settlereport[_]Master%' And  B.TEXT LIKE '%update%' And  B.TEXT LIKE '%CancelOrNot%' ORDER BY type, ROUTINE_NAME
+ 		/****  특정 문자 포함 찾기 E ****/
+```
+
 ### 아이디별 권한설정 조회
 ```sql
 SELECT 
